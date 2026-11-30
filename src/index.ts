@@ -44,7 +44,6 @@ export const toJSON = function (formData: FormData): Record<string, unknown> {
             existing.constructor === Object
           )
         ) {
-          // Repeated fields, such as checkbox groups, collect their values.
           Reflect.set(current, part, [existing, value]);
         } else {
           Reflect.set(current, part, value);
