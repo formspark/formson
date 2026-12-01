@@ -8,7 +8,7 @@ It supports:
 - Square bracket notation to create arrays
 - Mixed object/array structures
 
-Sponsored by <a href="https://formspark.io">Formspark</a>, the simple & powerful form solution for developers.
+Sponsored by <a href="https://formspark.io">Formspark</a>.
 
 ## Installation
 
