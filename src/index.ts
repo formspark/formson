@@ -11,6 +11,17 @@ const parsePath = (key: string): string[] => {
   return parts;
 };
 
+const isObject = (value: unknown): value is object =>
+  typeof value === "object" && value !== null;
+
+const isPlainObject = (value: unknown): boolean =>
+  isObject(value) && value.constructor === Object;
+
+const container = (existing: unknown, isArray: boolean): object => {
+  if (isArray) return Array.isArray(existing) ? existing : [];
+  return isObject(existing) ? existing : {};
+};
+
 export const toJSON = function (formData: FormData): Record<string, unknown> {
   const object: Record<string, unknown> = {};
 
@@ -36,29 +47,15 @@ export const toJSON = function (formData: FormData): Record<string, unknown> {
       if (isLast) {
         if (Array.isArray(existing)) {
           existing.push(value);
-        } else if (
-          existing !== undefined &&
-          !(
-            typeof existing === "object" &&
-            existing !== null &&
-            existing.constructor === Object
-          )
-        ) {
+        } else if (existing !== undefined && !isPlainObject(existing)) {
           Reflect.set(current, part, [existing, value]);
         } else {
           Reflect.set(current, part, value);
         }
       } else {
-        if (isNextArray) {
-          const next = Array.isArray(existing) ? existing : [];
-          Reflect.set(current, part, next);
-          current = next;
-        } else {
-          const next =
-            typeof existing === "object" && existing !== null ? existing : {};
-          Reflect.set(current, part, next);
-          current = next;
-        }
+        const next = container(existing, isNextArray);
+        Reflect.set(current, part, next);
+        current = next;
       }
     });
   });
